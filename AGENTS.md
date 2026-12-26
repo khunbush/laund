@@ -50,6 +50,14 @@ Vercel.
   All three auto-detected in `lib/machineCsv.ts`.
 - An agent POSTs each day's CSV ~23:50 ICT to
   `POST /api/machine-import?branch=1|2` (bearer `MACHINE_IMPORT_TOKEN`).
+  Replacement: Vercel Cron `GET /api/machine-export` at 00:05 ICT logs in to
+  both vendor APIs (`lib/vendor/washclub.ts`, env `B1_USERNAME`/`B1_PASSWORD`,
+  `B2_IDENTIFIER`/`B2_PASSWORD`), builds yesterday's CSV in the same formats
+  and calls `importMachineCsv` directly. `MachineExportState` holds the last
+  exported day per branch; missed days are backfilled (max 7 per run).
+  `?dryRun=1` (cron bearer or passcode cookie) writes nothing; `?date=`,
+  `?branch=` for one-offs. Branch 2's vendor blocks non-SE-Asian IPs — that's
+  why functions stay in `sin1`; never route around it with proxies.
 - `COMPARE_START = 2026-07-04` in `lib/data/compare.ts`: machines were emptied
   uncounted on Jul 3, so Match comparison windows never reach into the
   backfill. The Branches tab intentionally uses ALL machine data.
@@ -71,8 +79,9 @@ Vercel.
 - Home's in-progress count persists in localStorage (`laund:count-draft:v1`)
   until saved or cleared.
 - Auth: `proxy.ts` gates everything by cookie except `/login`, `api/backup`,
-  `api/machine-import` (those carry bearer tokens). Env: `APP_PASSCODE`,
-  `COOKIE_SECRET`, `DATABASE_URL`, `MACHINE_IMPORT_TOKEN`, `CRON_SECRET`.
+  `api/machine-import`, `api/machine-export` (those carry bearer tokens). Env: `APP_PASSCODE`,
+  `COOKIE_SECRET`, `DATABASE_URL`, `MACHINE_IMPORT_TOKEN`, `CRON_SECRET`,
+  `B1_USERNAME`, `B1_PASSWORD`, `B2_IDENTIFIER`, `B2_PASSWORD`.
 - `/api/warmup` (SELECT 1) is pinged from the root layout on app open to wake
   Neon before the first tab tap — don't remove it.
 - Mobile-first: `max-w-md`, test at 402×874 (iPhone 16/17 Pro logical viewport).
