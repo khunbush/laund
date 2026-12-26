@@ -71,3 +71,13 @@ model MachineTxn {
 
   @@index([branch, occurredAt])
 }
+
+/// Bookkeeping for the nightly vendor export (app/api/machine-export): the
+/// last ICT day per branch that was fetched from the vendor AND imported. The
+/// next run picks up from the day after, so missed nights get backfilled.
+model MachineExportState {
+  branch   Int      @id // 1 = washclub, 2 = washclub v2
+  lastDate DateTime @db.Date
+
+  updatedAt DateTime @updatedAt
+}

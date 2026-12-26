@@ -1,9 +1,15 @@
 {
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "crons": [
     {
       "path": "/api/backup",
       "schedule": "0 2 1 * *"
+    },
+    {
+      "path": "/api/machine-export",
+      "schedule": "5 17 * * *"
     }
   ]
 }
