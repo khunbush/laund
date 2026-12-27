@@ -9,7 +9,15 @@
     },
     {
       "path": "/api/machine-export",
-      "schedule": "5 17 * * *"
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/machine-export",
+      "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/machine-export",
+      "schedule": "0 23 * * *"
     }
   ]
 }

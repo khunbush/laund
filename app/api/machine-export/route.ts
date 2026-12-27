@@ -7,9 +7,14 @@ export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 /**
- * Nightly machine-data export, triggered by Vercel Cron (see vercel.json) at
- * 00:05 ICT. Logs in to both branches' vendor systems, builds each missing
- * day's CSV (normally just yesterday) and imports it exactly as an upload to
+ * Nightly machine-data export, triggered by Vercel Cron (see vercel.json)
+ * three times a night: in the 00:00, 03:00 and 06:00 ICT hours (Hobby crons
+ * fire anywhere within their UTC hour, and a delivery can be missed). The
+ * first run does the work; later ones find nothing pending and return without
+ * touching the vendors, or catch up if an earlier one never arrived.
+ *
+ * Logs in to both branches' vendor systems, builds each missing day's CSV
+ * (normally just yesterday) and imports it exactly as an upload to
  * /api/machine-import would. Auth: `Authorization: Bearer ${CRON_SECRET}`,
  * which Vercel Cron sends automatically.
  *
@@ -53,7 +58,20 @@ export async function GET(request: Request) {
     branches = [Number(branchParam) as 1 | 2];
   }
 
+  // Always leave a line, so a run with nothing to do is still visible in the
+  // logs (otherwise "did the cron fire?" can't be told from "nothing pending").
+  const trigger = request.headers.get("x-vercel-cron-schedule") ?? "manual";
+  console.log(
+    `machine-export run (${trigger})` +
+      (dryRun ? " dry-run" : "") +
+      (date ? ` date=${date}` : "") +
+      ` branches=${branches.join(",")}`,
+  );
+
   const results = await runMachineExport({ branches, date, dryRun });
+  if (results.length === 0) {
+    console.log("machine-export nothing pending");
+  }
 
   if (results.some((r) => r.status === "imported")) {
     revalidatePath("/compare");

@@ -50,7 +50,8 @@ Vercel.
   All three auto-detected in `lib/machineCsv.ts`.
 - An agent POSTs each day's CSV ~23:50 ICT to
   `POST /api/machine-import?branch=1|2` (bearer `MACHINE_IMPORT_TOKEN`).
-  Replacement: Vercel Cron `GET /api/machine-export` at 00:05 ICT logs in to
+  Replacement: Vercel Cron `GET /api/machine-export` (3 daily crons, 00/03/06
+  ICT hours; Hobby fires anywhere in the hour and may drop one) logs in to
   both vendor APIs (`lib/vendor/washclub.ts`, env `B1_USERNAME`/`B1_PASSWORD`,
   `B2_IDENTIFIER`/`B2_PASSWORD`), builds yesterday's CSV in the same formats
   and calls `importMachineCsv` directly. `MachineExportState` holds the last
